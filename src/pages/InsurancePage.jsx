@@ -17,6 +17,47 @@ import { apiClient } from '../api/client';
 import { formatINR, formatDate, getDaysRemaining, getLOBBadge } from '../utils/formatters';
 import { getSubtypeConfig } from '../schemas/insuranceTaxonomy';
 
+// OCR-backed policies can contain field metadata such as
+// { value, status, confidence }. React can render the value, not the wrapper.
+const unwrapFieldValue = (field) => (
+  field && typeof field === 'object' && !Array.isArray(field) && Object.hasOwn(field, 'value')
+    ? unwrapFieldValue(field.value)
+    : field
+);
+
+const normalizePolicy = (policy) => {
+  const normalized = { ...policy };
+  const scalarFields = [
+    'policyNumber', 'insuranceCompany', 'insurerName', 'status', 'insuranceType',
+    'insuranceSubtype', 'lob', 'policyType', 'productName', 'planName', 'sumAssured',
+    'premiumAmount', 'premium', 'finalPremium', 'premiumFrequency', 'renewalDate',
+    'endDate', 'customerName', 'customerMobile'
+  ];
+
+  scalarFields.forEach((field) => {
+    normalized[field] = unwrapFieldValue(normalized[field]);
+  });
+
+  if (normalized.customerId && typeof normalized.customerId === 'object') {
+    normalized.customerId = {
+      ...normalized.customerId,
+      name: unwrapFieldValue(normalized.customerId.name),
+      mobile: unwrapFieldValue(normalized.customerId.mobile)
+    };
+  }
+
+  if (normalized.vehicleDetails && typeof normalized.vehicleDetails === 'object') {
+    normalized.vehicleDetails = {
+      ...normalized.vehicleDetails,
+      registrationNumber: unwrapFieldValue(normalized.vehicleDetails.registrationNumber),
+      make: unwrapFieldValue(normalized.vehicleDetails.make),
+      model: unwrapFieldValue(normalized.vehicleDetails.model)
+    };
+  }
+
+  return normalized;
+};
+
 export const InsurancePage = () => {
   const navigate = useNavigate();
   const { currentUser, isAdmin } = useAuth();
@@ -52,7 +93,7 @@ export const InsurancePage = () => {
       const res = await apiClient.get(`/agencies/${agencyId}/insurance-policies`);
       const items = res?.data?.policies || res?.data?.data || res?.data || [];
       if (Array.isArray(items)) {
-        setPolicies(items);
+        setPolicies(items.map(normalizePolicy));
       }
     } catch (err) {
       console.warn('Failed to load policies from backend:', err.message);
@@ -67,7 +108,7 @@ export const InsurancePage = () => {
       const res = await apiClient.get(`/agencies/${agencyId}/ocr/drafts`);
       const items = res?.data?.data || res?.data || [];
       if (Array.isArray(items)) {
-        setPendingDrafts(items);
+        setPendingDrafts(items.map(normalizePolicy));
       }
     } catch (err) {
       console.warn('Failed to load pending drafts:', err.message);
