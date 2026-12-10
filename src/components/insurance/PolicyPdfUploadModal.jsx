@@ -17,6 +17,7 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
   const { addToast } = useToast();
   const { currentAgency } = useAgency();
   const fileInputRef = useRef(null);
+  const agencyId = currentAgency?.id || currentAgency?._id || localStorage.getItem('insecure_agency_id');
 
   // Workflow steps: 'select_or_upload' -> 'extracting' -> 'review'
   const [step, setStep] = useState('select_or_upload');
@@ -321,8 +322,6 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
 
   // Field status tracking (e.g. 'extracted' | 'needs_review' | 'not_found')
   const [fieldStatuses, setFieldStatuses] = useState({});
-
-  const agencyId = currentAgency?.id || currentAgency?._id || localStorage.getItem('insecure_agency_id');
 
   /**
    * Helper badge to clearly distinguish AI Extracted vs Manual vs Calculated vs Needs Review
