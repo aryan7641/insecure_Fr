@@ -1,5 +1,6 @@
 // API Client with Backend REST Integration, Automatic Token Handling, and Fallback
 import * as mockData from './mockData';
+import { normalizePolicyApiResponse } from '../utils/policyFields';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
@@ -19,7 +20,7 @@ export const apiClient = {
         }
         throw new Error(`HTTP Error ${response.status}`);
       }
-      return await response.json();
+      return normalizePolicyApiResponse(url, await response.json());
     } catch (err) {
       console.warn(`[API Get Fallback for ${url}]:`, err.message);
       return handleMockGet(url);
@@ -57,7 +58,7 @@ export const apiClient = {
         err.response = { status: response.status, data: errorJson };
         throw err;
       }
-      return await response.json();
+      return normalizePolicyApiResponse(url, await response.json());
     } catch (err) {
       console.error(`[API Post Error on ${url}]:`, err.message);
       throw err;
@@ -94,7 +95,7 @@ export const apiClient = {
         err.response = { status: response.status, data: errorJson };
         throw err;
       }
-      return await response.json();
+      return normalizePolicyApiResponse(url, await response.json());
     } catch (err) {
       console.error(`[API Put Error on ${url}]:`, err.message);
       throw err;
@@ -121,7 +122,7 @@ export const apiClient = {
         err.response = { status: response.status, data: errorJson };
         throw err;
       }
-      return await response.json();
+      return normalizePolicyApiResponse(url, await response.json());
     } catch (err) {
       console.error(`[API Delete Error on ${url}]:`, err.message);
       throw err;
