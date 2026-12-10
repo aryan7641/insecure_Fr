@@ -1,20 +1,26 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FileSearch, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { Modal } from '../common/Modal';
 import { useToast } from '../../context/ToastContext';
 
 export const OcrReviewModal = ({ isOpen, onClose, document, onConfirmSuccess }) => {
   const { addToast } = useToast();
-  
-  if (!document) return null;
-
-  const [extractedData, setExtractedData] = useState(document.ocrExtracted || {
+  const defaultExtractedData = {
     policyNumber: 'HDFC-HE-998822',
     insurer: 'HDFC ERGO General Insurance',
     premium: '28000',
     renewalDate: '2026-10-15',
     panNumber: 'ABCPS1234F'
-  });
+  };
+  const [extractedData, setExtractedData] = useState(() => document?.ocrExtracted || defaultExtractedData);
+
+  useEffect(() => {
+    if (document) {
+      setExtractedData(document.ocrExtracted || defaultExtractedData);
+    }
+  }, [document]);
+
+  if (!document) return null;
 
   const handleFieldChange = (key, val) => {
     setExtractedData(prev => ({ ...prev, [key]: val }));

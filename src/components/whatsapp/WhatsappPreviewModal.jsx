@@ -32,8 +32,6 @@ const DEFAULT_TEMPLATES = [
 
 export const WhatsappPreviewModal = ({ isOpen, onClose, customer, policy }) => {
   const { currentUser } = useAuth();
-  if (!customer) return null;
-
   const [selectedTemplateId, setSelectedTemplateId] = useState(DEFAULT_TEMPLATES[0].id);
   const [templateVars, setTemplateVars] = useState({});
   const [customMessage, setCustomMessage] = useState('');
@@ -42,6 +40,8 @@ export const WhatsappPreviewModal = ({ isOpen, onClose, customer, policy }) => {
   const template = DEFAULT_TEMPLATES.find(t => t.id === selectedTemplateId) || DEFAULT_TEMPLATES[0];
 
   useEffect(() => {
+    if (!customer) return;
+
     const formattedRenewal = policy?.renewalDate 
       ? new Date(policy.renewalDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
       : '15 Oct 2026';
@@ -75,6 +75,8 @@ export const WhatsappPreviewModal = ({ isOpen, onClose, customer, policy }) => {
       setSelectedTemplateId('tpl-health');
     }
   }, [customer, policy, currentUser, selectedTemplateId]);
+
+  if (!customer) return null;
 
   const handleVarChange = (varKey, val) => {
     setTemplateVars(prev => ({ ...prev, [varKey]: val }));
