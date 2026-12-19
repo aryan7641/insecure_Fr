@@ -61,8 +61,11 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
   const [selectedExistingCustomerId, setSelectedExistingCustomerId] = useState('');
 
 
-  // Active Tab in Review Right Panel
-  const [activeTab, setActiveTab] = useState('customer');
+  const scrollToReviewSection = (sectionId) => {
+    requestAnimationFrame(() => {
+      document.getElementById(`review-${sectionId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
 
   // Policy KYC & Regulatory Documents State (Optional)
   const [policyDocsToUpload, setPolicyDocsToUpload] = useState({
@@ -683,17 +686,17 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
   const handleConfirmAndSave = async () => {
     if (!policyData.policyNumber?.trim()) {
       addToast('Policy Number is required before saving. Please enter the policy number.', 'warning');
-      setActiveTab('policy');
+      scrollToReviewSection('policy');
       return;
     }
     if (!policyData.finalPremium && !policyData.premium) {
       addToast('Total Premium is required before saving. Please enter the premium amount.', 'warning');
-      setActiveTab('premium');
+      scrollToReviewSection('premium');
       return;
     }
     if (selectedCustomerAction === 'create_new' && (!customerData.name?.trim() || !customerData.mobile?.trim())) {
       addToast('Customer Name and 10-digit Mobile are required before saving. Check Customer Info tab.', 'warning');
-      setActiveTab('customer');
+      scrollToReviewSection('customer');
       return;
     }
 
@@ -1139,7 +1142,7 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
-                onClick={() => setActiveTab('documents')}
+                onClick={() => scrollToReviewSection('documents')}
                 style={{ fontSize: '11.5px', padding: '4px 10px', display: 'flex', alignItems: 'center', gap: '4px' }}
               >
                 <UploadCloud size={13} />
@@ -1148,9 +1151,7 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={() => {
-                  if (activeTab === 'documents') setActiveTab('customer');
-                }}
+                onClick={() => scrollToReviewSection('customer')}
                 style={{ fontSize: '11.5px', padding: '4px 8px' }}
               >
                 Skip Docs
@@ -1205,57 +1206,21 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
 
             </div>
 
-            {/* Right: Subtype-Specific Categorized Tabs & Form */}
+            {/* Right: One continuous, sectioned extraction-review form */}
             <div style={{ display: 'flex', flexDirection: 'column', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', backgroundColor: '#ffffff', height: '100%', minHeight: 0, overflow: 'hidden' }}>
-              
-              {/* Category Tabs */}
-              <div style={{ display: 'flex', borderBottom: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)', overflowX: 'auto', gap: '2px' }}>
-                {(selectedType === 'motor' ? [
-                  { id: 'customer', label: '1. Customer' },
-                  { id: 'vehicle', label: '2. Vehicle' },
-                  { id: 'policy', label: '3. Policy' },
-                  { id: 'coverage', label: '4. Coverage & Add-ons' },
-                  { id: 'premium', label: '5. Premium' },
-                  { id: 'nominee', label: '6. Nominee' },
-                  { id: 'commission', label: '7. Commission' },
-                  { id: 'crm', label: '8. Additional / CRM' },
-                  { id: 'documents', label: `9. KYC Docs (${Object.values(policyDocsToUpload).filter(Boolean).length})` }
-                ] : [
-                  { id: 'customer', label: 'Customer Info' },
-                  { id: 'policy', label: 'Policy Details' },
-                  { id: 'coverage', label: 'Subtype Coverage' },
-                  { id: 'premium', label: 'Premium & Tax' },
-                  ...(currentSubtypeSchema.entities.hasMembers ? [{ id: 'members', label: `Insured Lives (${insuredMembers.length})` }] : []),
-                  { id: 'nominee', label: 'Nominee' },
-                  { id: 'commission', label: 'Commission' },
-                  { id: 'crm', label: 'Additional / CRM' },
-                  { id: 'documents', label: `KYC Docs (${Object.values(policyDocsToUpload).filter(Boolean).length})` }
-                ]).map(tab => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    style={{
-                      padding: '8px 12px',
-                      fontSize: '12px',
-                      fontWeight: activeTab === tab.id ? '700' : '500',
-                      color: activeTab === tab.id ? 'var(--color-accent)' : 'var(--color-text-muted)',
-                      borderBottom: activeTab === tab.id ? '2px solid var(--color-accent)' : '2px solid transparent',
-                      backgroundColor: activeTab === tab.id ? '#ffffff' : 'transparent',
-                      whiteSpace: 'nowrap',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+              <div style={{ padding: '10px 16px', borderBottom: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)' }}>
+                <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--color-text-main)' }}>Complete extraction review</div>
+                <div style={{ fontSize: '11.5px', color: 'var(--color-text-muted)', marginTop: '2px' }}>All extracted details are below in one scrollable form. Review each section and edit only what needs correction.</div>
               </div>
 
-                {/* Tab Form Content */}
-              <div style={{ flex: 1, minHeight: 0, padding: '16px', overflowY: 'auto' }}>
+              <div style={{ flex: 1, minHeight: 0, padding: '16px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
                 
                 {/* 1. Customer Information */}
-                {activeTab === 'customer' && (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                {(
+                  <div id="review-customer" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', scrollMarginTop: '12px' }}>
+                    <div style={{ gridColumn: 'span 2', paddingBottom: '8px', borderBottom: '1px solid var(--color-border)' }}>
+                      <h3 style={{ margin: 0, fontSize: '15px', color: 'var(--color-text-main)' }}>1. Customer information</h3>
+                    </div>
                     <div style={{ gridColumn: 'span 2' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px' }}>
                         <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--color-text-main)' }}>
@@ -1525,8 +1490,11 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
                 )}
 
                 {/* 2. Vehicle Details (For Motor) */}
-                {activeTab === 'vehicle' && (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                {selectedType === 'motor' && (
+                  <div id="review-vehicle" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', scrollMarginTop: '12px' }}>
+                    <div style={{ gridColumn: 'span 2', paddingBottom: '8px', borderBottom: '1px solid var(--color-border)' }}>
+                      <h3 style={{ margin: 0, fontSize: '15px', color: 'var(--color-text-main)' }}>2. Vehicle details</h3>
+                    </div>
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px' }}>
                         <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--color-text-main)' }}>
@@ -1823,8 +1791,11 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
                 )}
 
                 {/* 3. Policy Details */}
-                {activeTab === 'policy' && (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                {(
+                  <div id="review-policy" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', scrollMarginTop: '12px' }}>
+                    <div style={{ gridColumn: 'span 2', paddingBottom: '8px', borderBottom: '1px solid var(--color-border)' }}>
+                      <h3 style={{ margin: 0, fontSize: '15px', color: 'var(--color-text-main)' }}>3. Policy details</h3>
+                    </div>
                     <div style={{ gridColumn: 'span 2' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px' }}>
                         <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--color-text-main)' }}>
@@ -2077,8 +2048,11 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
                 )}
 
                 {/* 4. Coverage & Add-ons */}
-                {activeTab === 'coverage' && (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                {(
+                  <div id="review-coverage" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', scrollMarginTop: '12px' }}>
+                    <div style={{ gridColumn: 'span 2', paddingBottom: '8px', borderBottom: '1px solid var(--color-border)' }}>
+                      <h3 style={{ margin: 0, fontSize: '15px', color: 'var(--color-text-main)' }}>4. Coverage and add-ons</h3>
+                    </div>
                     {selectedType === 'motor' ? (
                       <>
                         <div>
@@ -2540,8 +2514,11 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
                 )}
 
                 {/* 5. Premium & Financials */}
-                {activeTab === 'premium' && (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                {(
+                  <div id="review-premium" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', scrollMarginTop: '12px' }}>
+                    <div style={{ gridColumn: 'span 2', paddingBottom: '8px', borderBottom: '1px solid var(--color-border)' }}>
+                      <h3 style={{ margin: 0, fontSize: '15px', color: 'var(--color-text-main)' }}>5. Premium and tax</h3>
+                    </div>
                     {selectedType === 'motor' && (
                       <>
                         <div>
@@ -2726,8 +2703,11 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
                 )}
 
                 {/* 6. Insured Members (For Health / Floater) */}
-                {activeTab === 'members' && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {currentSubtypeSchema.entities.hasMembers && (
+                  <div id="review-members" style={{ display: 'flex', flexDirection: 'column', gap: '10px', scrollMarginTop: '12px' }}>
+                    <div style={{ paddingBottom: '8px', borderBottom: '1px solid var(--color-border)' }}>
+                      <h3 style={{ margin: 0, fontSize: '15px', color: 'var(--color-text-main)' }}>6. Insured lives</h3>
+                    </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span style={{ fontSize: '13px', fontWeight: '600' }}>Insured Lives Schedule ({insuredMembers.length})</span>
                       <button
@@ -2806,8 +2786,11 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
                 )}
 
                 {/* 6. Nominee Details */}
-                {activeTab === 'nominee' && (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                {(
+                  <div id="review-nominee" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', scrollMarginTop: '12px' }}>
+                    <div style={{ gridColumn: 'span 2', paddingBottom: '8px', borderBottom: '1px solid var(--color-border)' }}>
+                      <h3 style={{ margin: 0, fontSize: '15px', color: 'var(--color-text-main)' }}>7. Nominee details</h3>
+                    </div>
                     <div style={{ gridColumn: 'span 2' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px' }}>
                         <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--color-text-main)' }}>
@@ -2885,8 +2868,11 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
                 )}
 
                 {/* 7. Commission Management Tab */}
-                {activeTab === 'commission' && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                {(
+                  <div id="review-commission" style={{ display: 'flex', flexDirection: 'column', gap: '14px', scrollMarginTop: '12px' }}>
+                    <div style={{ paddingBottom: '8px', borderBottom: '1px solid var(--color-border)' }}>
+                      <h3 style={{ margin: 0, fontSize: '15px', color: 'var(--color-text-main)' }}>8. Commission</h3>
+                    </div>
                     <div style={{ padding: '12px', backgroundColor: '#f0fdf4', borderRadius: 'var(--radius-sm)', border: '1px solid #bbf7d0' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#166534', fontWeight: '700', fontSize: '13px', marginBottom: '4px' }}>
                         <DollarSign size={16} /> Policy Commission Management (Internal CRM)
@@ -3030,8 +3016,11 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
                 )}
 
                 {/* 8. Additional / CRM Metadata (Broker & Payment Details) */}
-                {activeTab === 'crm' && (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                {(
+                  <div id="review-crm" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', scrollMarginTop: '12px' }}>
+                    <div style={{ gridColumn: 'span 2', paddingBottom: '8px', borderBottom: '1px solid var(--color-border)' }}>
+                      <h3 style={{ margin: 0, fontSize: '15px', color: 'var(--color-text-main)' }}>9. Additional CRM and payment details</h3>
+                    </div>
                     <div style={{ gridColumn: 'span 2', padding: '10px', backgroundColor: 'var(--color-bg)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border)' }}>
                       <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--color-text-main)', marginBottom: '8px' }}>
                         Intermediary / Brokerage Information
@@ -3233,8 +3222,11 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
                 )}
 
                 {/* 9. KYC & Supporting Policy Documents (Optional) */}
-                {activeTab === 'documents' && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                {(
+                  <div id="review-documents" style={{ display: 'flex', flexDirection: 'column', gap: '14px', scrollMarginTop: '12px' }}>
+                    <div style={{ paddingBottom: '8px', borderBottom: '1px solid var(--color-border)' }}>
+                      <h3 style={{ margin: 0, fontSize: '15px', color: 'var(--color-text-main)' }}>10. Supporting documents</h3>
+                    </div>
                     <div style={{
                       padding: '12px 14px',
                       backgroundColor: '#f8fafc',
@@ -3391,7 +3383,7 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
                         type="button"
                         className="btn btn-secondary btn-sm"
                         style={{ fontSize: '11px' }}
-                        onClick={() => setActiveTab('policy')}
+                        onClick={() => scrollToReviewSection('policy')}
                       >
                         Return to Policy Form
                       </button>
