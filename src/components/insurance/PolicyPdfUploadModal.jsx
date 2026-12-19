@@ -805,7 +805,7 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
       isOpen={isOpen}
       onClose={handleClose}
       title={resumeDocId ? "Review Policy Extraction Draft (AI OCR)" : "Upload Insurance Policy PDF (AI OCR & Extraction)"}
-      maxWidth={step === 'review' ? '1280px' : '640px'}
+      maxWidth={step === 'review' ? 'min(1480px, calc(100vw - 32px))' : '640px'}
     >
       {/* ------------------------------------------------------------- */}
       {/* STEP 1: Select Type / Subtype & Choose PDF File */}
@@ -1159,61 +1159,26 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
             </div>
           </div>
 
-          {/* Split Desktop Layout: Left Document / Right Extracted Tabs */}
-          <div style={{ display: 'grid', gridTemplateColumns: '42% 58%', gap: '16px', height: '560px', minHeight: '480px' }}>
-            
-            {/* Left: Document PDF Preview */}
-            <div style={{
-              border: '1px solid var(--color-border)',
-              borderRadius: 'var(--radius-md)',
-              backgroundColor: '#1e293b',
-              color: '#ffffff',
-              display: 'flex',
-              flexDirection: 'column',
-              overflow: 'hidden'
-            }}>
-              <div style={{ padding: '8px 12px', backgroundColor: '#0f172a', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
-                <span style={{ fontWeight: '600', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '240px' }}>
-                  {selectedFile?.name || 'Policy Document.pdf'}
-                </span>
-                {presignedPdfUrl && (
-                  <a href={presignedPdfUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#60a5fa', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11.5px' }}>
-                    <ExternalLink size={12} /> Open PDF
-                  </a>
-                )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div style={{ padding: '10px 14px', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', backgroundColor: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                <FileText size={17} style={{ color: 'var(--color-accent)', flexShrink: 0 }} />
+                <span style={{ fontSize: '12.5px', fontWeight: '600', color: 'var(--color-text-main)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{selectedFile?.name || 'Policy document'}</span>
               </div>
-
-              <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backgroundColor: '#334155' }}>
-                {isFetchingPdfUrl ? (
-                  <div style={{ textAlign: 'center', color: '#94a3b8' }}>
-                    <Loader size={28} className="animate-spin" style={{ margin: '0 auto 8px auto' }} />
-                    <p style={{ fontSize: '13px' }}>Loading secure PDF preview...</p>
-                  </div>
-                ) : presignedPdfUrl ? (
-                  <iframe
-                    src={presignedPdfUrl}
-                    title="PDF Preview"
-                    style={{ width: '100%', height: '100%', border: 'none', borderRadius: '4px', backgroundColor: '#ffffff' }}
-                  />
-                ) : (
-                  <div style={{ textAlign: 'center', color: '#94a3b8' }}>
-                    <FileText size={36} style={{ margin: '0 auto 8px auto' }} />
-                    <p style={{ fontSize: '13px' }}>PDF preview unavailable</p>
-                    <p style={{ fontSize: '11px', marginTop: '4px', color: '#64748b' }}>Form data is still fully populated below</p>
-                  </div>
-                )}
-              </div>
-
+              {isFetchingPdfUrl ? (
+                <span style={{ fontSize: '12px', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '5px', whiteSpace: 'nowrap' }}><Loader size={13} className="animate-spin" /> Preparing PDF…</span>
+              ) : presignedPdfUrl ? (
+                <a href={presignedPdfUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: '600', whiteSpace: 'nowrap' }}><ExternalLink size={13} /> Open PDF</a>
+              ) : null}
             </div>
 
-            {/* Right: One continuous, sectioned extraction-review form */}
-            <div style={{ display: 'flex', flexDirection: 'column', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', backgroundColor: '#ffffff', height: '100%', minHeight: 0, overflow: 'hidden' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', backgroundColor: '#ffffff' }}>
               <div style={{ padding: '10px 16px', borderBottom: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg)' }}>
                 <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--color-text-main)' }}>Complete extraction review</div>
                 <div style={{ fontSize: '11.5px', color: 'var(--color-text-muted)', marginTop: '2px' }}>All extracted details are below in one scrollable form. Review each section and edit only what needs correction.</div>
               </div>
 
-              <div style={{ flex: 1, minHeight: 0, padding: '16px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+              <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '26px' }}>
                 
                 {/* 1. Customer Information */}
                 {(
