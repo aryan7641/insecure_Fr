@@ -51,6 +51,7 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
   
   // Classification & Review State
   const [classification, setClassification] = useState(null);
+  const [pipelineMetrics, setPipelineMetrics] = useState(null);
   const [isChangingSubtype, setIsChangingSubtype] = useState(false);
   const [documentId, setDocumentId] = useState(null);
   const [blobUrl, setBlobUrl] = useState(null); // kept for reference, NOT used in iframe directly
@@ -420,6 +421,7 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
       setDocumentId(newDocId);
       setBlobUrl(data.blobUrl || null);
       setClassification(data.classification || null);
+      setPipelineMetrics(data.extractedData?.metrics || data.metrics || null);
       setDuplicateCandidates(data.duplicateCandidates || { customers: [], policies: [] });
 
       // Fetch presigned URL for secure PDF viewing
@@ -786,6 +788,7 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
     setPresignedPdfUrl(null);
     setIsFetchingPdfUrl(false);
     setClassification(null);
+    setPipelineMetrics(null);
     setPolicyDocsToUpload({
       AADHAAR: null,
       PAN: null,
@@ -956,10 +959,10 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
           <Loader size={36} className="animate-spin" style={{ color: 'var(--color-accent)' }} />
           <div>
             <h3 style={{ fontSize: '17px', fontWeight: '700', color: 'var(--color-text-main)' }}>
-              Parsing Document with Docling Engine
+              Extracting Policy Details
             </h3>
             <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '4px', maxWidth: '460px' }}>
-              Extracting document structure, 2D tabular schedules, layout hierarchy, and performing subtype-specific classification...
+              Reading native PDF text, validating policy fields, and completing the Gemini review pass...
             </p>
           </div>
         </div>
@@ -985,7 +988,7 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <span style={{ fontSize: '10.5px', padding: '2px 7px', borderRadius: '4px', backgroundColor: '#e0f2fe', color: '#0369a1', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                Docling Extracted
+                {pipelineMetrics?.llm_called || pipelineMetrics?.llmCalled ? 'Native Text + Gemini' : pipelineMetrics ? 'Native Text Extracted' : 'Extraction Complete'}
               </span>
               {/* Only show insurer badge if it was actually detected */}
               {classification?.detectedInsurer && classification.detectedInsurer !== 'General Insurance' && (
