@@ -1020,7 +1020,7 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
               Extracting Policy Details
             </h3>
             <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '4px', maxWidth: '460px' }}>
-              Reading native PDF text, validating policy fields, and completing the Gemini review pass...
+              Reading native PDF text, validating policy fields, and completing the Groq review pass...
             </p>
           </div>
         </div>
@@ -1046,7 +1046,7 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <span style={{ fontSize: '10.5px', padding: '2px 7px', borderRadius: '4px', backgroundColor: '#e0f2fe', color: '#0369a1', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                {pipelineMetrics?.llm_provider === 'groq' ? 'Native Text + Groq Fallback' : pipelineMetrics?.llm_called || pipelineMetrics?.llmCalled ? 'Native Text + Gemini' : pipelineMetrics ? 'Native Text Extracted' : 'Extraction Complete'}
+                {pipelineMetrics?.llm_provider === 'gemini' ? 'Native Text + Gemini Fallback' : pipelineMetrics?.llm_provider === 'groq' ? 'Native Text + Groq' : pipelineMetrics?.llm_called || pipelineMetrics?.llmCalled ? 'Native Text + AI Review' : pipelineMetrics ? 'Native Text Extracted' : 'Extraction Complete'}
               </span>
               {/* Only show insurer badge if it was actually detected */}
               {classification?.detectedInsurer && classification.detectedInsurer !== 'General Insurance' && (
