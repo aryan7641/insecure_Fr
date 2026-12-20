@@ -548,27 +548,85 @@ export const PolicyPdfUploadModal = ({ isOpen, onClose, onSaveSuccess, resumeDoc
       });
 
       if (extMot) {
+        const selectedAddonNames = new Set(
+          (extMot.addons || [])
+            .filter((addon) => addon?.selected)
+            .map((addon) => String(addon.name || '').toLowerCase())
+        );
+        const hasSelectedAddon = (...names) => names.some((name) =>
+          Array.from(selectedAddonNames).some((selected) => selected.includes(name))
+        );
+        const normalizedMotorPolicyType = (() => {
+          const value = String(extPol.policyType?.value || '').toLowerCase();
+          if (value.includes('own damage') || value.includes('od only') || value.includes('standalone')) return 'own_damage';
+          if (value.includes('third party')) return 'third_party';
+          if (value.includes('bundled')) return 'bundled';
+          if (value.includes('comprehensive') || value.includes('package')) return 'comprehensive';
+          return extPol.policyType?.value || 'comprehensive';
+        })();
+        const normalizedBusinessType = (() => {
+          const value = String(extPol.businessType?.value || '').toLowerCase();
+          if (value.includes('renew') || value.includes('rollover')) return 'renewal';
+          if (value.includes('break')) return 'break_in';
+          if (value.includes('endorse')) return 'endorsement';
+          return value.includes('new') ? 'new' : 'new';
+        })();
+
+        setPolicyData((current) => ({
+          ...current,
+          policyType: normalizedMotorPolicyType,
+          businessType: normalizedBusinessType
+        }));
+
         setMotorData({
           registrationNumber: extMot.registrationNumber?.value || '',
           vehicleType: extMot.vehicleType?.value || 'Private Car',
+          vehicleCategory: extMot.vehicleCategory?.value || extMot.vehicleType?.value || 'Private Car',
           make: extMot.make?.value || '',
           model: extMot.model?.value || '',
           variant: extMot.variant?.value || '',
+          subModel: extMot.subModel?.value || '',
           idv: extMot.idv?.value || '',
           ncbPercentage: extMot.ncb?.value !== undefined ? String(extMot.ncb.value) : '0',
           fuelType: extMot.fuelType?.value || 'Petrol',
+          cubicCapacity: extMot.cubicCapacity?.value || '',
+          seatingCapacity: extMot.seatingCapacity?.value || '',
+          numberOfTyres: extMot.numberOfTyres?.value || '',
+          vehicleColor: extMot.vehicleColor?.value || '',
           engineNumber: extMot.engineNumber?.value || '',
           chassisNumber: extMot.chassisNumber?.value || '',
           manufacturingYear: extMot.manufacturingYear?.value || '',
+          manufacturingMonth: extMot.manufacturingMonth?.value || '',
           registrationDate: extMot.registrationDate?.value ? extMot.registrationDate.value.slice(0, 10) : '',
+          registrationState: extMot.registrationState?.value || '',
+          rtoCode: extMot.rtoCode?.value || '',
+          rtoName: extMot.rtoName?.value || '',
+          zone: extMot.zone?.value || '',
           previousInsurer: extMot.previousInsurer?.value || '',
           previousPolicyNumber: extMot.previousPolicyNumber?.value || '',
+          previousPolicyType: extMot.previousPolicyType?.value || '',
+          previousPolicyStartDate: extMot.previousPolicyStartDate?.value ? extMot.previousPolicyStartDate.value.slice(0, 10) : '',
+          previousPolicyEndDate: extMot.previousPolicyEndDate?.value ? extMot.previousPolicyEndDate.value.slice(0, 10) : '',
+          activeTpInsurerName: extMot.activeTpInsurerName?.value || '',
+          activeTpPolicyNumber: extMot.activeTpPolicyNumber?.value || '',
+          activeTpPolicyStartDate: extMot.activeTpPolicyStartDate?.value ? extMot.activeTpPolicyStartDate.value.slice(0, 10) : '',
+          activeTpPolicyEndDate: extMot.activeTpPolicyEndDate?.value ? extMot.activeTpPolicyEndDate.value.slice(0, 10) : '',
+          financed: extMot.financed?.value || null,
+          financierName: extMot.financierName?.value || '',
+          loanProvider: extMot.financierName?.value || '',
           ownDamagePremium: extMot.ownDamagePremium?.value || '',
           thirdPartyPremium: extMot.thirdPartyPremium?.value || '',
-          zeroDepreciation: Boolean(extMot.zeroDepreciation?.value),
-          engineProtection: Boolean(extMot.engineProtection?.value),
-          roadsideAssistance: Boolean(extMot.roadsideAssistance?.value),
-          consumables: Boolean(extMot.consumables?.value)
+          addons: extMot.addons || [],
+          zeroDepreciation: Boolean(extMot.zeroDepreciation?.value) || hasSelectedAddon('zero depreciation', 'nil depreciation'),
+          engineProtection: Boolean(extMot.engineProtection?.value) || hasSelectedAddon('engine protector', 'engine and gearbox'),
+          roadsideAssistance: Boolean(extMot.roadsideAssistance?.value) || hasSelectedAddon('road side assistance', 'roadside assistance', 'rsa'),
+          consumables: Boolean(extMot.consumables?.value) || hasSelectedAddon('consumables'),
+          returnToInvoice: Boolean(extMot.returnToInvoice?.value) || hasSelectedAddon('return to invoice'),
+          ncbProtector: Boolean(extMot.ncbProtector?.value) || hasSelectedAddon('ncb protector'),
+          tyreProtector: Boolean(extMot.tyreProtector?.value) || hasSelectedAddon('tyre protector'),
+          keyReplacement: Boolean(extMot.keyReplacement?.value) || hasSelectedAddon('key replacement', 'loss of key'),
+          personalBelongings: Boolean(extMot.personalBelongings?.value) || hasSelectedAddon('personal belongings'),
+          personalAccidentCover: Boolean(extMot.personalAccidentCover?.value) || hasSelectedAddon('personal accident')
         });
       }
 
